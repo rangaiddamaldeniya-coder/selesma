@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c2230">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Selesma Staff">
+<title>Selesma · Staff Attendance</title>
+<link rel="manifest" href="manifest-staff.json">
+<link rel="icon" type="image/png" href="icon-staff-192.png">
+<link rel="apple-touch-icon" href="icon-staff-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1c2230; --ink2:#4a5263; --mute:#8a90a0; --line:#e6e2da; --bg:#f4f1ec; --card:#ffffff;
+  --acc:#b5652b; --acc2:#f6e7da; --green:#2f7d5b; --green2:#e3f1ea; --red:#c0453a; --red2:#f8e3e0;
+  --amber:#b7860b; --amber2:#fbf1d6; --blue:#2f5f9e; --blue2:#e2ebf7;
+  --r:18px; --sh:0 1px 2px rgba(28,34,48,.05),0 6px 24px rgba(28,34,48,.06);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,'Noto Sans Sinhala',system-ui,sans-serif;font-size:15px}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:480px;margin:0 auto;min-height:100vh;padding:0 16px calc(96px + env(safe-area-inset-bottom))}
+.hidden{display:none!important}
+.si{font-family:'Noto Sans Sinhala',Inter,sans-serif}
+
+/* top */
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 2px 10px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;letter-spacing:.5px}
+.brand b{display:block;font-size:15px}
+.brand small{color:var(--mute);font-size:12px}
+.iconbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer}
+
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:18px;margin-bottom:14px}
+.label{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+
+/* login */
+.login-wrap{padding-top:8vh}
+.hello{font-size:26px;font-weight:800;margin:6px 0 4px}
+.sub{color:var(--ink2);margin:0 0 22px}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.name-btn{padding:18px 12px;border-radius:16px;border:1.5px solid var(--line);background:var(--card);font-weight:600;font-size:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px}
+.name-btn .av{width:46px;height:46px;border-radius:50%;background:var(--acc2);color:var(--acc);display:grid;place-items:center;font-weight:800;font-size:18px}
+.name-btn.sel{border-color:var(--ink);box-shadow:0 0 0 3px rgba(28,34,48,.08)}
+.pin-dots{display:flex;justify-content:center;gap:14px;margin:22px 0 18px}
+.pin-dots i{width:15px;height:15px;border-radius:50%;border:2px solid var(--ink2)}
+.pin-dots i.f{background:var(--ink);border-color:var(--ink)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pad button{height:62px;border-radius:16px;border:none;background:var(--card);box-shadow:var(--sh);font-size:22px;font-weight:600;cursor:pointer}
+.pad button:active{transform:scale(.97);background:#f0ede7}
+.pad .ghost{background:transparent;box-shadow:none;font-size:15px;color:var(--ink2)}
+
+/* clock */
+.clock-card{background:linear-gradient(150deg,#1c2230 0%,#2b3346 100%);color:#fff;border-radius:22px;padding:20px;margin-bottom:14px;box-shadow:0 10px 30px rgba(28,34,48,.25);position:relative;overflow:hidden}
+.clock-card:after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(181,101,43,.35),transparent 70%)}
+.clock{font-size:46px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;line-height:1}
+.clock small{font-size:18px;font-weight:600;opacity:.6;margin-left:4px}
+.date{opacity:.75;margin-top:6px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;position:relative;z-index:1}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:999px;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.12)}
+.chip.light{background:var(--bg);color:var(--ink2)}
+.srv{font-size:11px;opacity:.55;margin-top:10px;position:relative;z-index:1}
+
+/* gps */
+.gps{display:flex;align-items:center;gap:12px}
+.gps .dot{width:12px;height:12px;border-radius:50%;background:var(--mute);flex:none;box-shadow:0 0 0 5px rgba(138,144,160,.18)}
+.gps.ok .dot{background:var(--green);box-shadow:0 0 0 5px rgba(47,125,91,.18)}
+.gps.bad .dot{background:var(--red);box-shadow:0 0 0 5px rgba(192,69,58,.18)}
+.gps.wait .dot{background:var(--amber);box-shadow:0 0 0 5px rgba(183,134,11,.18);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.4}}
+.gps b{display:block}
+.gps small{color:var(--mute)}
+.gps .grow{flex:1}
+
+/* punch */
+.punch-area{display:flex;flex-direction:column;align-items:center;padding:6px 0 4px}
+.punch{width:190px;height:190px;border-radius:50%;border:none;cursor:pointer;color:#fff;font-weight:800;font-size:30px;letter-spacing:1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;transition:transform .12s}
+.punch small{font-size:13px;font-weight:600;opacity:.85;letter-spacing:0}
+.punch.in{background:radial-gradient(circle at 30% 25%,#45a07a,#2f7d5b 60%,#24664a);box-shadow:0 14px 34px rgba(47,125,91,.35),inset 0 -6px 0 rgba(0,0,0,.12)}
+.punch.out{background:radial-gradient(circle at 30% 25%,#d9695e,#c0453a 60%,#a23a31);box-shadow:0 14px 34px rgba(192,69,58,.35),inset 0 -6px 0 rgba(0,0,0,.12)}
+.punch.done{background:#d9d5cd;color:var(--ink2);box-shadow:none;cursor:default;font-size:22px}
+.punch:active:not(.done){transform:scale(.96)}
+.punch[disabled]{opacity:.55}
+.opt{width:100%;margin-top:16px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg label{border:1.5px solid var(--line);border-radius:14px;padding:12px;cursor:pointer;display:block}
+.seg input{display:none}
+.seg label:has(input:checked){border-color:var(--acc);background:var(--acc2)}
+.seg b{display:block;font-size:14px}
+.seg small{color:var(--ink2);font-size:12px}
+.check{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:14px;padding:13px;cursor:pointer}
+.check:has(input:checked){border-color:var(--acc);background:var(--acc2)}
+.check input{width:22px;height:22px;accent-color:var(--acc)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--bg);border-radius:14px;padding:12px 10px;text-align:center}
+.stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
+.stat small{color:var(--mute);font-size:11.5px}
+.note{font-size:13px;padding:11px 13px;border-radius:12px;margin-top:12px;line-height:1.45}
+.note.ok{background:var(--green2);color:#1f5a40}
+.note.warn{background:var(--amber2);color:#7a5a06}
+.note.bad{background:var(--red2);color:#8a2f27}
+.note.info{background:var(--blue2);color:#244a7c}
+
+/* leave */
+.bal{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.balc{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:14px 10px;text-align:center;position:relative;overflow:hidden}
+.balc:before{content:"";position:absolute;inset:0 0 auto 0;height:4px;background:var(--c,var(--acc))}
+.balc b{font-size:28px;font-weight:800;display:block;line-height:1.1}
+.balc span{font-size:12px;color:var(--mute)}
+.balc .t{font-weight:700;font-size:13px;margin-bottom:6px;color:var(--ink2)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--ink2)}
+.inp{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;outline:none}
+.inp:focus{border-color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;padding:15px;border:none;border-radius:14px;background:var(--ink);color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.btn.sec{background:var(--bg);color:var(--ink)}
+.btn.small{width:auto;padding:8px 12px;font-size:13px;border-radius:10px}
+.btn:disabled{opacity:.5}
+.list .it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid var(--line)}
+.list .it:last-child{border-bottom:none}
+.it b{display:block;font-size:14.5px}
+.it small{color:var(--mute);font-size:12.5px}
+.tag{font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.tag.pending{background:var(--amber2);color:var(--amber)}
+.tag.approved{background:var(--green2);color:var(--green)}
+.tag.rejected,.tag.cancelled{background:var(--red2);color:var(--red)}
+.tag.gray{background:var(--bg);color:var(--ink2)}
+.right{text-align:right}
+
+/* history */
+.hday{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.hday:last-child{border-bottom:none}
+.dbox{background:var(--bg);border-radius:12px;text-align:center;padding:6px 0}
+.dbox b{display:block;font-size:18px}
+.dbox small{font-size:10.5px;color:var(--mute);text-transform:uppercase}
+.mini{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+
+/* nav */
+.nav{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 10px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.nav .in{max-width:480px;width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
+.nav button{border:none;background:none;padding:6px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;font-weight:600;color:var(--mute);cursor:pointer}
+.nav button.on{color:var(--ink)}
+.nav svg{width:24px;height:24px}
+
+/* modal + toast */
+.modal{position:fixed;inset:0;background:rgba(20,24,34,.45);display:flex;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.sheet{background:var(--card);width:100%;max-width:480px;border-radius:24px 24px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom));animation:up .2s ease}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h3{margin:0 0 6px;font-size:19px}
+.sheet p{color:var(--ink2);margin:0 0 14px;line-height:1.5}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-weight:600;z-index:60;box-shadow:var(--sh);max-width:92vw;text-align:center;font-size:14px}
+.toast.err{background:var(--red)}
+.loading{position:fixed;inset:0;background:rgba(244,241,236,.7);display:grid;place-items:center;z-index:70}
+.spin{width:38px;height:38px;border:4px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.empty{text-align:center;color:var(--mute);padding:20px 0}
+h2.sec{font-size:17px;margin:20px 2px 10px}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ LOGIN ============ -->
+  <section id="vLogin" class="hidden">
+    <div class="login-wrap">
+      <div class="brand"><div class="logo">S</div><div><b>Selesma Design Studio</b><small>Staff Attendance</small></div></div>
+      <div class="hello si">ආයුබෝවන් 👋</div>
+      <p class="sub si">ඔබේ නම තෝරලා PIN එක දාන්න.</p>
+      <div class="note warn si hidden" id="fileWarn">⚠️ මේ page එක file එකක් විදියට open කරලා තියෙන්නේ. GPS සහ app install වැඩ කරන්නේ admin දුන්න <b>https://</b> link එකෙන් open කළොත් විතරයි.</div>
+      <div class="card hidden" id="apiCard"><div class="label" style="margin-bottom:8px">First-time setup</div><p class="si" style="margin:0 0 10px;color:var(--ink2)">Admin දුන්න Web App URL එක paste කරන්න.</p><input class="inp" id="apiIn" placeholder="https://script.google.com/.../exec" style="margin-bottom:10px"><button class="btn" onclick="saveApi()">Save</button></div>
+      <div class="names" id="names"><div class="empty">Loading…</div></div>
+      <div id="pinBox" class="hidden">
+        <div class="pin-dots" id="dots"></div>
+        <div class="pad" id="pad"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HOME ============ -->
+  <section id="vHome" class="hidden">
+    <div class="top">
+      <div class="brand"><div class="logo" id="av">S</div><div><b id="hName">—</b><small id="hShift">—</small></div></div>
+      <button class="iconbtn" onclick="openMenu()" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+      </button>
+    </div>
+
+    <div id="tabHome">
+      <div class="clock-card">
+        <div class="clock" id="clock">--:--<small>--</small></div>
+        <div class="date" id="date">—</div>
+        <div class="chips" id="chips"></div>
+        <div class="srv si">🔒 වෙලාව Google server එකෙන්</div>
+      </div>
+
+      <div class="card">
+        <div class="gps wait" id="gps">
+          <span class="dot"></span>
+          <div class="grow"><b id="gpsT" class="si">Location බලනවා…</b><small id="gpsS">GPS</small></div>
+          <button class="btn small sec" onclick="startGps(true)" aria-label="Refresh GPS"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="punch-area">
+          <button class="punch in" id="punchBtn" onclick="doPunch()">IN<small class="si">ඇතුළු වෙන්න</small></button>
+          <div class="opt hidden" id="optSpecial">
+            <div class="label si" style="margin-bottom:8px">අද දවස සලකන්නේ</div>
+            <div class="seg">
+              <label><input type="radio" name="mode" value="ot" checked><b>OT දිනය</b><small id="specialAmt">Rs 3,000</small></label>
+              <label><input type="radio" name="mode" value="cover"><b class="si">Cover දිනය</b><small class="si">නිවාඩුවක් වෙනුවට</small></label>
+            </div>
+          </div>
+          <div class="opt hidden" id="optSat">
+            <label class="check"><input type="checkbox" id="satPM"><div><b class="si">සෙනසුරාදා හවසත් වැඩ කළා</b><br><small id="satAmt" style="color:var(--ink2)">Rs 1,500</small></div></label>
+          </div>
+        </div>
+        <div class="stats" style="margin-top:16px">
+          <div class="stat"><b id="sIn">--:--</b><small>IN</small></div>
+          <div class="stat"><b id="sOut">--:--</b><small>OUT</small></div>
+          <div class="stat"><b id="sWork">0:00</b><small class="si">වැඩ කළ පැය</small></div>
+        </div>
+        <div id="todayNote"></div>
+      </div>
+    </div>
+
+    <div id="tabLeave" class="hidden">
+      <h2 class="sec si">ඉතිරි නිවාඩු</h2>
+      <div class="bal" id="bal"></div>
+      <div class="card">
+        <div class="label si" style="margin-bottom:12px">නිවාඩු ඉල්ලීමක්</div>
+        <div class="field"><label class="si">නිවාඩු වර්ගය</label>
+          <select class="inp" id="lType">
+            <option value="annual">Annual Leave</option>
+            <option value="casual">Casual Leave</option>
+            <option value="cover">Cover Leave (කලින් වැඩ කළ දිනයක් වෙනුවට)</option>
+          </select></div>
+        <label class="check" style="margin-bottom:12px"><input type="checkbox" id="lHalf" onchange="halfToggle()"><b class="si">Half day (භාගයක්)</b></label>
+        <div class="row2">
+          <div class="field"><label class="si">සිට</label><input type="date" class="inp" id="lFrom"></div>
+          <div class="field" id="lToWrap"><label class="si">දක්වා</label><input type="date" class="inp" id="lTo"></div>
+        </div>
+        <div class="field"><label class="si">හේතුව</label><textarea class="inp" id="lReason" rows="2" placeholder="Optional"></textarea></div>
+        <button class="btn si" onclick="reqLeave()">Request යවන්න</button>
+        <div class="note info si">සෙනසුරාදා = දින ½ · ඉරිදා, පොය, වෙළඳ නිවාඩු ගණන් වෙන්නේ නැහැ. Admin approve කළාම balance එකෙන් කැපෙනවා.</div>
+      </div>
+      <h2 class="sec si">මගේ ඉල්ලීම්</h2>
+      <div class="card list" id="myLeaves"></div>
+    </div>
+
+    <div id="tabHist" class="hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin:16px 2px 10px">
+        <h2 class="sec si" style="margin:0">මාසයේ විස්තරය</h2>
+        <input type="month" class="inp" id="hMonth" style="width:auto;padding:8px 10px" onchange="loadHome(this.value)">
+      </div>
+      <div class="card"><div class="stats" id="mStats"></div></div>
+      <div class="card" id="hList"></div>
+    </div>
+  </section>
+</div>
+
+<nav class="nav hidden" id="nav"><div class="in">
+  <button class="on" data-t="Home" onclick="tab('Home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Attendance</button>
+  <button data-t="Leave" onclick="tab('Leave')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Leave</button>
+  <button data-t="Hist" onclick="tab('Hist')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>History</button>
+</div></nav>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+<div class="loading hidden" id="loading"><div class="spin"></div></div>
+
+<script>
+/* ========= CONFIG: paste your Apps Script Web App URL here ========= */
+const API_URL_FIXED = 'PASTE_YOUR_WEB_APP_URL_HERE';   // optional — or paste the URL on the login screen
+/* =================================================================== */
+
+const $ = id => document.getElementById(id);
+const LS = { get(k){ try{return localStorage.getItem(k)}catch(e){return null} }, set(k,v){ try{localStorage.setItem(k,v)}catch(e){} }, del(k){ try{localStorage.removeItem(k)}catch(e){} } };
+const qsApi = new URLSearchParams(location.search).get('api');
+const validApi = u => /^https:\/\/script\.google\.com\/.+\/exec\/?$/.test(String(u||'').trim());
+if (validApi(qsApi)) LS.set('sel_api', qsApi.trim());
+let API_URL = API_URL_FIXED.indexOf('http') === 0 ? API_URL_FIXED : (LS.get('sel_api') || '');
+const DEVICE = (() => { let d = LS.get('sel_device'); if(!d){ d = (crypto.randomUUID ? crypto.randomUUID() : 'd'+Date.now()+Math.random().toString(36).slice(2)); LS.set('sel_device', d); } return d; })();
+const S = { token: LS.get('sel_token'), home: null, offset: 0, pos: null, watch: null, sel: null, pin: '' };
+const DT = { normal:['සාමාන්‍ය දිනය','gray'], saturday:['සෙනසුරාදා · Half day',''], sunday:['ඉරිදා · OT දිනය',''], poya:['පොය දිනය · OT',''], mercantile:['වෙළඳ නිවාඩු · OT',''] };
+const SPECIAL = ['sunday','poya','mercantile'];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm = m => { m = Math.max(0, Math.round(m||0)); return Math.floor(m/60) + ':' + String(m%60).padStart(2,'0'); };
+const rs = n => 'Rs ' + Math.round(n||0).toLocaleString('en-US');
+const t12 = t => { if(!t || !/^\d{1,2}:\d{2}/.test(t)) return '--:--'; let [h,m] = t.split(':').map(Number); const ap = h>=12?'PM':'AM'; h = h%12||12; return h+':'+String(m).padStart(2,'0')+' '+ap; };
+
+async function api(action, data = {}, quiet) {
+  if (!API_URL) throw new Error('Web App URL එක තවම දාලා නැහැ.');
+  if (!quiet) $('loading').classList.remove('hidden');
+  try {
+    const t0 = Date.now();
+    const res = await fetch(API_URL, { method:'POST', body: JSON.stringify(Object.assign({ action, token:S.token, deviceId:DEVICE }, data)) });
+    const j = await res.json();
+    if (!j.ok) { if (j.error === 'AUTH') { logout(true); throw new Error('නැවත log වෙන්න.'); } throw new Error(j.error); }
+    if (j.data && j.data.now) S.offset = j.data.now + (Date.now()-t0)/2 - Date.now();
+    return j.data;
+  } finally { if (!quiet) $('loading').classList.add('hidden'); }
+}
+
+function toast(msg, err) {
+  const d = document.createElement('div'); d.className = 'toast si' + (err?' err':''); d.textContent = msg;
+  $('toastRoot').appendChild(d); setTimeout(() => d.remove(), err ? 4500 : 2600);
+}
+function modal(html) { $('modalRoot').innerHTML = '<div class="modal" onclick="if(event.target===this)closeModal()"><div class="sheet">'+html+'</div></div>'; }
+function closeModal() { $('modalRoot').innerHTML = ''; }
+
+/* ============ LOGIN ============ */
+function saveApi() {
+  const v = $('apiIn').value.trim();
+  if (!validApi(v)) return toast('URL එක වැරදියි. /exec වලින් ඉවර වෙන්න ඕන.', true);
+  API_URL = v; LS.set('sel_api', v); showLogin();
+}
+async function showLogin() {
+  $('vLogin').classList.remove('hidden'); $('vHome').classList.add('hidden'); $('nav').classList.add('hidden');
+  $('apiCard').classList.toggle('hidden', !!API_URL); $('names').classList.toggle('hidden', !API_URL);
+  if (!API_URL) return;
+  try {
+    const list = await api('staffList', {}, true);
+    $('names').innerHTML = list.map(s => '<button class="name-btn" data-id="'+esc(s.id)+'" onclick="pickName(this)"><span class="av">'+esc(s.name[0]||'?')+'</span>'+esc(s.name)+'</button>').join('') || '<div class="empty">No staff</div>';
+  } catch (e) { $('names').innerHTML = '<div class="note bad si">'+esc(e.message)+'</div>'; }
+}
+function pickName(b) {
+  document.querySelectorAll('.name-btn').forEach(x => x.classList.remove('sel')); b.classList.add('sel');
+  S.sel = b.dataset.id; S.pin = ''; $('pinBox').classList.remove('hidden'); drawPin();
+  $('pad').innerHTML = [1,2,3,4,5,6,7,8,9].map(n => '<button onclick="pinKey(\''+n+'\')">'+n+'</button>').join('') +
+    '<button class="ghost" onclick="pinKey(\'C\')">Clear</button><button onclick="pinKey(\'0\')">0</button><button class="ghost" onclick="pinKey(\'B\')">⌫</button>';
+  setTimeout(() => $('pinBox').scrollIntoView({ behavior:'smooth', block:'center' }), 50);
+}
+function drawPin() { let h=''; for (let i=0;i<4;i++) h += '<i class="'+(i<S.pin.length?'f':'')+'"></i>'; if (S.pin.length>4) for (let i=4;i<S.pin.length;i++) h+='<i class="f"></i>'; $('dots').innerHTML = h; }
+async function pinKey(k) {
+  if (k==='C') S.pin=''; else if (k==='B') S.pin=S.pin.slice(0,-1); else if (S.pin.length<6) S.pin+=k;
+  drawPin();
+  if (S.pin.length === 4) {
+    try {
+      const r = await api('staffLogin', { staffId:S.sel, pin:S.pin });
+      S.token = r.token; LS.set('sel_token', r.token); S.pin = '';
+      toast('ආයුබෝවන් ' + r.name + '!'); enterHome();
+    } catch (e) { S.pin=''; drawPin(); toast(e.message, true); }
+  }
+}
+function logout(silent) {
+  S.token = null; LS.del('sel_token'); closeModal();
+  if (S.watch !== null && navigator.geolocation) navigator.geolocation.clearWatch(S.watch); S.watch = null;
+  if (!silent) toast('Log out වුණා'); showLogin();
+}
+
+/* ============ HOME ============ */
+async function enterHome() {
+  $('vLogin').classList.add('hidden'); $('vHome').classList.remove('hidden'); $('nav').classList.remove('hidden');
+  await loadHome(); startGps();
+}
+async function loadHome(month) {
+  try { S.home = await api('staffHome', month ? { month } : {}, !!S.home); render(); }
+  catch (e) { toast(e.message, true); }
+}
+function render() {
+  const h = S.home; if (!h) return;
+  $('hName').textContent = h.staff.name; $('av').textContent = (h.staff.name[0]||'S').toUpperCase();
+  const sat = h.dayType === 'saturday';
+  $('hShift').textContent = 'Shift ' + t12(h.staff.startTime) + ' – ' + t12(sat ? h.staff.satEndTime : h.staff.endTime);
+  const dt = DT[h.dayType] || DT.normal;
+  let chips = '<span class="chip si">'+dt[0]+'</span>';
+  if (h.holidayName) chips += '<span class="chip">'+esc(h.holidayName)+'</span>';
+  if (h.onLeave) chips += '<span class="chip si">🌴 අද නිවාඩු</span>';
+  $('chips').innerHTML = chips;
+  $('specialAmt').textContent = rs(h.pay.special); $('satAmt').textContent = rs(h.pay.sat) + ' OT';
+
+  const r = h.rec, btn = $('punchBtn');
+  $('optSpecial').classList.toggle('hidden', !SPECIAL.includes(h.dayType) || (r && r.outTs));
+  $('optSat').classList.toggle('hidden', !(sat && r && !r.outTs));
+  if (r && r.mode && SPECIAL.includes(h.dayType)) { const el = document.querySelector('input[name=mode][value="'+r.mode+'"]'); if (el) el.checked = true; }
+  if (!r) { btn.className='punch in'; btn.innerHTML='IN<small class="si">ඇතුළු වෙන්න</small>'; btn.disabled=false; }
+  else if (!r.outTs) { btn.className='punch out'; btn.innerHTML='OUT<small class="si">පිටවෙන්න</small>'; btn.disabled=false; }
+  else { btn.className='punch done'; btn.innerHTML='✓<small class="si">අදට ඉවරයි</small>'; btn.disabled=true; }
+  $('sIn').textContent = r ? t12(r.inTime) : '--:--';
+  $('sOut').textContent = r && r.outTs ? t12(r.outTime) : '--:--';
+  tick();
+
+  let n = '';
+  if (h.openPrev && h.openPrev.length) n += '<div class="note warn si">⚠️ '+h.openPrev.join(', ')+' දිනයේ OUT දාලා නැහැ. Admin ට කියන්න.</div>';
+  if (r) {
+    if (!r.outTs) n += '<div class="note info si">පැය '+(r.required/60)+' සම්පූර්ණ වෙන්නේ <b>'+t12(r.expectedOut)+'</b> ට.'+(r.lateMin?' (විනාඩි '+r.lateMin+'ක් පරක්කුයි)':'')+'</div>';
+    else {
+      const parts = [];
+      if (r.otMin) parts.push('OT ' + hm(r.otMin) + ' (' + rs(r.otAmt) + ')');
+      if (r.flatAmt) parts.push((r.flatType==='sat'?'Sat PM ':'OT දිනය ') + rs(r.flatAmt));
+      if (r.cover) parts.push('Cover දින 1ක් එකතු වුණා');
+      if (r.shortMin) parts.push('පැය ' + hm(r.shortMin) + ' අඩුයි');
+      n += '<div class="note '+(r.shortMin?'warn':'ok')+' si">'+(parts.join(' · ') || 'පැය සම්පූර්ණයි ✓')+'</div>';
+    }
+    if (r.siteStatus === 'pending') n += '<div class="note warn si">📍 Site visit එක admin approve කරන්න ඕන.</div>';
+    if (r.siteStatus === 'rejected') n += '<div class="note bad si">Site visit එක reject කළා.</div>';
+  }
+  $('todayNote').innerHTML = n;
+
+  // leave
+  const b = h.bal, card = (t, k, c) => '<div class="balc" style="--c:'+c+'"><div class="t">'+t+'</div><b>'+fmtN(b[k].left)+'</b><span>/ '+fmtN(b[k].total)+(b[k].pending?' · '+fmtN(b[k].pending)+' pending':'')+'</span></div>';
+  $('bal').innerHTML = card('Annual','annual','#2f5f9e') + card('Casual','casual','#b5652b') + card('Cover','cover','#2f7d5b');
+  $('myLeaves').innerHTML = h.leaves.length ? h.leaves.map(l => '<div class="it"><div><b>'+cap(l.type)+' · '+fmtN(l.days)+' '+(l.days==1?'day':'days')+'</b><small>'+esc(l.from)+(l.to!==l.from?' → '+esc(l.to):'')+(l.half?' · Half':'')+(l.reason?' · '+esc(l.reason):'')+(l.adminNote&&l.adminNote!=='Added by admin'?'<br>Admin: '+esc(l.adminNote):'')+'</small></div><div class="right"><span class="tag '+l.status+'">'+l.status+'</span>'+(l.status==='pending'?'<br><button class="btn small sec" style="margin-top:6px" onclick="cancelLeave(\''+l.id+'\')">Cancel</button>':'')+'</div></div>').join('') : '<div class="empty si">ඉල්ලීම් නැහැ</div>';
+
+  // history
+  $('hMonth').value = h.month;
+  const R = h.records, sum = R.reduce((a, x) => { a.d += x.status==='done'?1:0; a.ot += x.otMin; a.amt += x.total; a.late += x.lateMin?1:0; a.short += x.shortMin; return a; }, { d:0, ot:0, amt:0, late:0, short:0 });
+  $('mStats').innerHTML = '<div class="stat"><b>'+sum.d+'</b><small class="si">වැඩ කළ දින</small></div><div class="stat"><b>'+hm(sum.ot)+'</b><small>OT hours</small></div><div class="stat"><b style="font-size:16px">'+rs(sum.amt)+'</b><small>OT total</small></div>'+
+    '<div class="stat"><b>'+sum.late+'</b><small class="si">පරක්කු වාර</small></div><div class="stat"><b>'+hm(sum.short)+'</b><small class="si">අඩු පැය</small></div><div class="stat"><b>'+R.filter(x=>x.cover).length+'</b><small>Cover days</small></div>';
+  $('hList').innerHTML = R.length ? R.map(x => {
+    const d = new Date(x.date+'T00:00:00'), tags = [];
+    if (x.dayType !== 'normal') tags.push('<span class="tag gray">'+({saturday:'Sat',sunday:'Sunday',poya:'Poya',mercantile:'Mercantile'}[x.dayType])+(x.mode==='cover'?' · Cover':'')+(x.satPM?' · PM':'')+'</span>');
+    if (x.lateMin) tags.push('<span class="tag pending">Late '+x.lateMin+'m</span>');
+    if (x.shortMin) tags.push('<span class="tag rejected">-'+hm(x.shortMin)+'</span>');
+    if (x.otMin) tags.push('<span class="tag approved">OT '+hm(x.otMin)+'</span>');
+    if (x.status==='missing') tags.push('<span class="tag rejected">No OUT</span>');
+    if (x.siteStatus) tags.push('<span class="tag '+(x.siteStatus==='approved'?'approved':x.siteStatus==='rejected'?'rejected':'pending')+'">Site</span>');
+    return '<div class="hday"><div class="dbox"><b>'+d.getDate()+'</b><small>'+d.toLocaleDateString('en-US',{weekday:'short'})+'</small></div><div><b style="font-size:14.5px">'+t12(x.inTime)+' → '+(x.outTs?t12(x.outTime):'—')+'</b><div class="mini">'+tags.join('')+'</div></div><div class="right"><b>'+hm(x.worked)+'</b><br><small style="color:var(--mute)">'+(x.total?rs(x.total):'')+'</small></div></div>';
+  }).join('') : '<div class="empty si">මේ මාසයේ records නැහැ</div>';
+}
+const fmtN = n => (Math.round(n*10)/10).toString();
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : '';
+
+function tick() {
+  const now = new Date(Date.now() + S.offset);
+  const parts = new Intl.DateTimeFormat('en-GB', { timeZone:'Asia/Colombo', hour:'numeric', minute:'2-digit', second:'2-digit', hour12:true, weekday:'long', day:'numeric', month:'long', year:'numeric' }).formatToParts(now);
+  const g = t => (parts.find(p => p.type===t)||{}).value || '';
+  $('clock').innerHTML = g('hour') + ':' + g('minute') + '<small>' + g('second') + ' ' + g('dayPeriod').toUpperCase() + '</small>';
+  $('date').textContent = g('weekday') + ', ' + g('day') + ' ' + g('month') + ' ' + g('year');
+  const r = S.home && S.home.rec;
+  if (r && r.inTs && !r.outTs) $('sWork').textContent = hm((Date.now() + S.offset - Number(r.inTs)) / 60000);
+  else if (r && r.outTs) $('sWork').textContent = hm(r.worked);
+  else $('sWork').textContent = '0:00';
+}
+setInterval(() => { if (S.home) tick(); }, 1000);
+
+/* ============ GPS ============ */
+function dist(a, b, c, d) { const R=6371000, r=x=>x*Math.PI/180; const q=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2; return Math.round(2*R*Math.asin(Math.sqrt(q))); }
+function startGps(force) {
+  if (!navigator.geolocation) return gpsUI('bad', 'GPS support නැහැ', 'මේ browser එකේ location නැහැ');
+  if (S.watch !== null && !force) return;
+  if (S.watch !== null) navigator.geolocation.clearWatch(S.watch);
+  gpsUI('wait', 'Location බලනවා…', 'Location ON කරලා allow කරන්න');
+  S.watch = navigator.geolocation.watchPosition(p => { S.pos = { lat:p.coords.latitude, lng:p.coords.longitude, acc:p.coords.accuracy, t:Date.now() }; gpsRender(); },
+    e => gpsUI('bad', e.code===1 ? 'Location permission නැහැ' : 'Location ලැබුණේ නැහැ', e.code===1 ? 'Browser settings → Location → Allow කරන්න' : 'GPS ON කරලා ↻ ඔබන්න'),
+    { enableHighAccuracy:true, maximumAge:5000, timeout:20000 });
+}
+function gpsRender() {
+  const h = S.home, p = S.pos; if (!h || !p) return;
+  const d = dist(p.lat, p.lng, h.office.lat, h.office.lng), acc = Math.round(p.acc);
+  if (acc > 1000) return gpsUI('bad', 'මේ device එකේ GPS නැහැ', 'Location අනුමානයක් විතරයි (±' + (acc/1000).toFixed(1) + 'km) · Phone එකෙන් open කරන්න');
+  if (acc > h.office.maxAcc) return gpsUI('wait', 'GPS නිවැරදි වෙනකම් ඉන්න…', '±' + acc + 'm · දුර ' + d + 'm');
+  if (d <= h.office.radius) gpsUI('ok', 'Office එක ඇතුළේ ✓', d + 'm දුරින් · ±' + acc + 'm');
+  else gpsUI('bad', 'Office සීමාවෙන් එළියේ', d + 'm දුරින් (සීමාව ' + h.office.radius + 'm) · ±' + acc + 'm');
+}
+function gpsUI(c, t, s) { $('gps').className = 'gps ' + c; $('gpsT').textContent = t; $('gpsS').textContent = s; }
+function freshPos() {
+  return new Promise((ok, no) => {
+    if (S.pos && Date.now() - S.pos.t < 20000) return ok(S.pos);
+    if (!navigator.geolocation) return no(new Error('GPS නැහැ'));
+    navigator.geolocation.getCurrentPosition(p => { S.pos = { lat:p.coords.latitude, lng:p.coords.longitude, acc:p.coords.accuracy, t:Date.now() }; gpsRender(); ok(S.pos); },
+      e => no(new Error(e.code===1 ? 'Location permission දෙන්න.' : 'Location ලැබුණේ නැහැ. GPS ON කරන්න.')), { enableHighAccuracy:true, timeout:20000, maximumAge:0 });
+  });
+}
+
+/* ============ PUNCH ============ */
+async function doPunch(siteNote) {
+  const r = S.home.rec, isOut = r && !r.outTs;
+  if (r && r.outTs) return;
+  if (isOut && S.home.dayType === 'saturday' && !$('satPM').checked && !siteNote) {
+    const nowMin = (() => { const p = new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Colombo',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(Date.now()+S.offset)).split(':'); return +p[0]*60 + +p[1]; })();
+    const [eh, em] = S.home.staff.satEndTime.split(':').map(Number);
+    if (nowMin > eh*60 + em + 90) {
+      modal('<h3 class="si">සෙනසුරාදා හවස වැඩ කළාද?</h3><p class="si">හවසත් වැඩ කළා නම් '+rs(S.home.pay.sat)+' OT එක ලැබෙන්න tick කරන්න.</p><div class="row2"><button class="btn sec si" onclick="closeModal();punchGo()">නැහැ, OUT</button><button class="btn si" onclick="$(\'satPM\').checked=true;closeModal();punchGo()">ඔව්, tick කරන්න</button></div>');
+      return;
+    }
+  }
+  punchGo(siteNote);
+}
+async function punchGo(siteNote) {
+  const r = S.home.rec, isOut = r && !r.outTs;
+  let p;
+  try { $('loading').classList.remove('hidden'); p = await freshPos(); }
+  catch (e) { $('loading').classList.add('hidden'); return toast(e.message, true); }
+  const mode = (document.querySelector('input[name=mode]:checked') || {}).value || 'ot';
+  try {
+    S.home = await api(isOut ? 'punchOut' : 'punchIn', { lat:p.lat, lng:p.lng, acc:p.acc, mode, satPM:$('satPM').checked, siteNote:siteNote||'' });
+    closeModal(); render(); gpsRender();
+    toast(isOut ? 'OUT වුණා ✓ ' + t12(S.home.rec.outTime) : 'IN වුණා ✓ ' + t12(S.home.rec.inTime));
+    if (navigator.vibrate) navigator.vibrate(60);
+  } catch (e) {
+    $('loading').classList.add('hidden');
+    if (String(e.message).indexOf('OUTSIDE|') === 0) {
+      const d = e.message.split('|')[1];
+      modal('<h3 class="si">Office සීමාවෙන් එළියේ ('+esc(d)+'m)</h3><p class="si">ඔබ office එකේ නම් GPS හරි වෙනකම් තත්පර කීපයක් ඉඳලා නැවත උත්සාහ කරන්න.<br>Site visit එකක් නම් හේතුව දාන්න. Admin approve කරන්න ඕන.</p>'+
+        '<div class="field"><textarea class="inp" id="siteNote" rows="2" placeholder="උදා: Kaduwela site එකේ setting out"></textarea></div>'+
+        '<div class="row2"><button class="btn sec si" onclick="closeModal()">නවත්වන්න</button><button class="btn si" onclick="const v=$(\'siteNote\').value.trim(); if(!v){toast(\'හේතුව දාන්න\',true);return;} punchGo(v)">Site visit · යවන්න</button></div>');
+    } else toast(e.message, true);
+  }
+}
+
+/* ============ LEAVE ============ */
+function halfToggle() { $('lToWrap').style.visibility = $('lHalf').checked ? 'hidden' : 'visible'; }
+async function reqLeave() {
+  const from = $('lFrom').value, to = $('lHalf').checked ? from : ($('lTo').value || from);
+  if (!from) return toast('දිනය තෝරන්න', true);
+  try {
+    S.home = await api('leaveRequest', { type:$('lType').value, from, to, half:$('lHalf').checked, reason:$('lReason').value, month:S.home.month });
+    render(); toast('Request එක යැව්වා ✓'); $('lReason').value=''; $('lFrom').value=''; $('lTo').value='';
+  } catch (e) { toast(e.message, true); }
+}
+async function cancelLeave(id) {
+  if (!confirm('මේ request එක cancel කරන්නද?')) return;
+  try { S.home = await api('leaveCancel', { id, month:S.home.month }); render(); toast('Cancel කළා'); } catch (e) { toast(e.message, true); }
+}
+
+/* ============ MENU ============ */
+function openMenu() {
+  modal('<h3>'+esc(S.home.staff.name)+'</h3><p class="si">'+esc(S.home.company)+'</p>'+
+    '<div class="field"><label class="si">PIN එක වෙනස් කරන්න</label><div class="row2"><input class="inp" id="op" type="password" inputmode="numeric" placeholder="පරණ PIN"><input class="inp" id="np" type="password" inputmode="numeric" placeholder="අලුත් PIN"></div></div>'+
+    '<button class="btn" onclick="chPin()" style="margin-bottom:10px">PIN Update</button>'+
+    '<button class="btn sec" onclick="installApp()" style="margin-bottom:10px">📲 App එක phone එකට install කරන්න</button>'+
+    '<button class="btn sec" onclick="logout()">Log out</button>');
+}
+async function chPin() {
+  try { await api('changePin', { oldPin:$('op').value, newPin:$('np').value }); closeModal(); toast('PIN එක වෙනස් කළා ✓'); } catch (e) { toast(e.message, true); }
+}
+
+/* ============ TABS ============ */
+function tab(t) {
+  ['Home','Leave','Hist'].forEach(x => $('tab'+x).classList.toggle('hidden', x!==t));
+  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('on', b.dataset.t===t));
+  window.scrollTo({ top:0 });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.token && S.home) loadHome(); });
+
+
+/* ============ INSTALL AS APP ============ */
+let INSTALL_EVT = null;
+const IS_FILE = location.protocol === 'file:' || location.protocol === 'content:';
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL_EVT = e; });
+async function installApp() {
+  if (INSTALL_EVT) { INSTALL_EVT.prompt(); await INSTALL_EVT.userChoice; INSTALL_EVT = null; return; }
+  alert(IS_FILE ? 'මේක file එකක් විදියට open කරලා තියෙන්නේ. App එකක් විදියට install කරන්න නම් website link එකෙන් (https://...) open කරන්න.'
+                : 'Chrome menu ⋮ → "Install app" හරි "Add to Home screen" ඔබන්න. (iPhone: Share → Add to Home Screen)');
+}
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ============ START ============ */
+if (IS_FILE) $('fileWarn').classList.remove('hidden');
+if (S.token && API_URL) enterHome(); else showLogin();
+</script>
+</body>
+</html>

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1c2230">
+<title>Selesma · Attendance Admin</title>
+<link rel="manifest" href="manifest-admin.json">
+<link rel="icon" type="image/png" href="icon-admin-192.png">
+<link rel="apple-touch-icon" href="icon-admin-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1c2230; --ink2:#4a5263; --mute:#8a90a0; --line:#e8e4dc; --bg:#f4f1ec; --card:#fff;
+  --acc:#b5652b; --acc2:#f6e7da; --green:#2f7d5b; --green2:#e3f1ea; --red:#c0453a; --red2:#f8e3e0;
+  --amber:#a47708; --amber2:#fbf1d6; --blue:#2f5f9e; --blue2:#e2ebf7; --violet:#6b4fa0; --violet2:#eee8f7;
+  --sh:0 1px 2px rgba(28,34,48,.05),0 6px 24px rgba(28,34,48,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,'Noto Sans Sinhala',system-ui,sans-serif;font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+.hidden{display:none!important}
+.si{font-family:'Noto Sans Sinhala',Inter,sans-serif}
+
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(circle at 80% 10%,rgba(181,101,43,.12),transparent 40%),var(--bg)}
+.login .box{width:100%;max-width:380px;background:var(--card);border-radius:24px;box-shadow:var(--sh);padding:30px}
+.logo{width:44px;height:44px;border-radius:13px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+
+/* layout */
+.shell{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+.side{background:var(--ink);color:#c9cdd6;padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.side .brand{display:flex;gap:10px;align-items:center;color:#fff;padding:0 8px 22px}
+.side .brand .logo{background:var(--acc)}
+.side .brand small{display:block;color:#8d93a3;font-size:12px}
+.side button.nav{display:flex;align-items:center;gap:11px;width:100%;padding:11px 12px;border:none;background:none;color:inherit;border-radius:11px;cursor:pointer;font-weight:500;text-align:left}
+.side button.nav:hover{background:rgba(255,255,255,.06)}
+.side button.nav.on{background:rgba(255,255,255,.1);color:#fff}
+.side svg{width:19px;height:19px;flex:none}
+.side .badge{margin-left:auto;background:var(--acc);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:2px 7px}
+.side .foot{margin-top:auto;font-size:12px;color:#8d93a3;padding:8px}
+main{padding:22px 28px 60px;min-width:0}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:20px}
+.topbar h1{font-size:22px;margin:0;flex:1;min-width:160px}
+.inp{padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff;outline:none;min-width:0}
+.inp:focus{border-color:var(--ink)}
+.btn{padding:9px 14px;border:none;border-radius:10px;background:var(--ink);color:#fff;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.btn.green{background:var(--green)} .btn.red{background:var(--red)} .btn.acc{background:var(--acc)}
+.btn.sm{padding:6px 10px;font-size:12.5px;border-radius:8px}
+.btn:disabled{opacity:.5}
+
+.card{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:18px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:15px}
+.grid{display:grid;gap:14px}
+.g4{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.kpi{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:16px}
+.kpi small{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.kpi b{display:block;font-size:26px;margin-top:4px}
+.who{background:var(--card);border-radius:16px;box-shadow:var(--sh);padding:16px;border-left:5px solid var(--line)}
+.who.in{border-left-color:var(--green)} .who.late{border-left-color:var(--amber)} .who.out{border-left-color:var(--blue)} .who.leave{border-left-color:var(--violet)} .who.none{border-left-color:var(--red)}
+.who .n{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--acc2);color:var(--acc);display:grid;place-items:center;font-weight:800}
+.who .s{margin-top:10px;color:var(--ink2);font-size:13px;line-height:1.6}
+
+table{width:100%;border-collapse:collapse}
+th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute);text-align:left;padding:9px 8px;border-bottom:1.5px solid var(--line);white-space:nowrap}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.click{cursor:pointer} tr.click:hover td{background:#faf8f4}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap;margin:1px 2px 1px 0}
+.t-green{background:var(--green2);color:var(--green)} .t-red{background:var(--red2);color:var(--red)} .t-amber{background:var(--amber2);color:var(--amber)}
+.t-blue{background:var(--blue2);color:var(--blue)} .t-violet{background:var(--violet2);color:var(--violet)} .t-gray{background:var(--bg);color:var(--ink2)} .t-acc{background:var(--acc2);color:var(--acc)}
+.empty{color:var(--mute);text-align:center;padding:18px}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:5px}
+.field .inp{width:100%}
+.help{font-size:12px;color:var(--mute);margin-top:4px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+.note{font-size:13px;padding:11px 13px;border-radius:11px;line-height:1.5;margin-bottom:12px}
+.note.warn{background:var(--amber2);color:#6f5206} .note.info{background:var(--blue2);color:#244a7c} .note.ok{background:var(--green2);color:#1f5a40}
+.flex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+/* calendar */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .h{font-size:11.5px;font-weight:700;color:var(--mute);text-align:center;padding:4px}
+.cal .d{min-height:72px;border-radius:11px;background:#fff;border:1.5px solid var(--line);padding:7px;cursor:pointer;font-size:12px;display:flex;flex-direction:column;gap:3px}
+.cal .d:hover{border-color:var(--ink)}
+.cal .d b{font-size:14px}
+.cal .d.today{box-shadow:0 0 0 2px var(--acc)}
+.cal .d.sunday{background:#fbf3ee} .cal .d.saturday{background:#f7f5f0}
+.cal .d.poya{background:#fff6dc;border-color:#ecd58f} .cal .d.mercantile{background:#e8f0fb;border-color:#a9c2e6}
+.cal .d.set{font-weight:600}
+.cal .d small{color:var(--ink2);line-height:1.25}
+
+/* modal / toast */
+.modal{position:fixed;inset:0;background:rgba(20,24,34,.45);display:grid;place-items:center;z-index:50;padding:16px}
+.mbox{background:#fff;border-radius:20px;padding:22px;width:100%;max-width:520px;max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.mbox h3{margin:0 0 14px;font-size:18px}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:70;max-width:420px}
+.toast.err{background:var(--red)}
+.loading{position:fixed;top:0;left:0;right:0;height:3px;z-index:80;background:linear-gradient(90deg,transparent,var(--acc),transparent);background-size:50% 100%;animation:ld 1s linear infinite}
+@keyframes ld{from{background-position:-50% 0}to{background-position:150% 0}}
+
+/* report */
+.rep-head{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:12px;margin-bottom:16px}
+.rep-head h2{margin:0;font-size:20px}
+.rep-head small{color:var(--ink2)}
+.rep table th,.rep table td{padding:7px 6px;font-size:12.5px}
+.rep .person{margin-top:22px;page-break-inside:avoid}
+.rep .person h4{margin:0 0 8px;font-size:14px;display:flex;justify-content:space-between}
+.tot td{font-weight:700;border-top:1.5px solid var(--ink)}
+
+@media (max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .side{position:static;height:auto;flex-direction:row;overflow-x:auto;padding:10px;gap:4px}
+  .side .brand,.side .foot{display:none}
+  .side button.nav{width:auto;white-space:nowrap;padding:9px 11px}
+  .side button.nav span.lbl{display:inline}
+  main{padding:16px}
+  .row3{grid-template-columns:1fr}
+}
+@media print{
+  body{background:#fff}
+  .side,.topbar,.noprint,.toast{display:none!important}
+  .shell{display:block}
+  main{padding:0}
+  .card{box-shadow:none;padding:0}
+  section:not(#sReport){display:none!important}
+  @page{size:A4 landscape;margin:12mm}
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login hidden" id="vLogin">
+  <div class="box">
+    <div class="logo">S</div>
+    <h2 style="margin:16px 0 4px">Admin Portal</h2>
+    <p class="si" style="color:var(--ink2);margin:0 0 20px">Selesma Design Studio · Attendance</p>
+    <div class="field hidden" id="apiBox"><label>Web App URL (/exec)</label><input class="inp" id="apiIn" placeholder="https://script.google.com/macros/s/.../exec"><div class="help si">Apps Script → Deploy එකෙන් ලැබුණ <b>/exec</b> වලින් ඉවර වෙන URL එක මෙතන paste කරන්න. එක පාරක් දැම්මම මතක තියාගන්නවා.</div></div>
+    <div class="field"><label>Password</label><input type="password" class="inp" id="pw" onkeydown="if(event.key==='Enter')login()"></div>
+    <button class="btn" style="width:100%;padding:12px" onclick="login()">Log in</button>
+    <div style="text-align:center;margin-top:14px"><a href="#" style="color:var(--mute);font-size:12.5px" onclick="$('apiBox').classList.remove('hidden');$('apiIn').value=API_URL;return false">Web App URL එක වෙනස් කරන්න</a></div>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="shell hidden" id="vApp">
+  <aside class="side">
+    <div class="brand"><div class="logo">S</div><div><b>Selesma</b><small>Attendance Admin</small></div></div>
+    <div id="navList"></div>
+    <div class="foot" id="foot"></div>
+  </aside>
+  <main>
+    <div class="topbar">
+      <h1 id="title">Dashboard</h1>
+      <input type="month" class="inp" id="month" onchange="load()">
+      <button class="btn sec" onclick="load()">↻ Refresh</button>
+      <button class="btn sec" onclick="logout()">Log out</button>
+    </div>
+    <div id="pwWarn"></div>
+
+    <section id="sDash"></section>
+    <section id="sAtt" class="hidden"></section>
+    <section id="sLeave" class="hidden"></section>
+    <section id="sCal" class="hidden"></section>
+    <section id="sStaff" class="hidden"></section>
+    <section id="sReport" class="hidden"></section>
+    <section id="sSettings" class="hidden"></section>
+    <section id="sLog" class="hidden"></section>
+  </main>
+</div>
+
+<div id="modalRoot"></div><div id="toastRoot"></div><div class="loading hidden" id="loading"></div>
+
+<script>
+/* ========= CONFIG: paste your Apps Script Web App URL here ========= */
+const API_URL_FIXED = 'PASTE_YOUR_WEB_APP_URL_HERE';   // optional — or paste the URL on the login screen
+/* =================================================================== */
+
+const $ = id => document.getElementById(id);
+const LS = { get(k){ try{return localStorage.getItem(k)}catch(e){return null} }, set(k,v){ try{localStorage.setItem(k,v)}catch(e){} }, del(k){ try{localStorage.removeItem(k)}catch(e){} } };
+const qsApi = new URLSearchParams(location.search).get('api');
+const validApi = u => /^https:\/\/script\.google\.com\/.+\/exec\/?$/.test(String(u||'').trim());
+if (validApi(qsApi)) LS.set('sel_api', qsApi.trim());
+let API_URL = API_URL_FIXED.indexOf('http') === 0 ? API_URL_FIXED : (LS.get('sel_api') || '');
+let TOKEN = LS.get('sel_admin_token'), D = null, CUR = 'Dash', ATT_FILTER = '', LV_FILTER = 'pending';
+const SPECIAL = ['sunday','poya','mercantile'];
+const DTN = { normal:'Normal', saturday:'Saturday', sunday:'Sunday', poya:'Poya', mercantile:'Mercantile' };
+const DTC = { normal:'t-gray', saturday:'t-gray', sunday:'t-acc', poya:'t-amber', mercantile:'t-blue' };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm = m => { m = Math.max(0, Math.round(m||0)); return Math.floor(m/60) + ':' + String(m%60).padStart(2,'0'); };
+const rs = n => 'Rs ' + Math.round(n||0).toLocaleString('en-US');
+const n1 = n => (Math.round((n||0)*10)/10).toString();
+const t12 = t => { if(!t || !/^\d{1,2}:\d{2}/.test(t)) return '—'; let [h,m] = t.split(':').map(Number); const ap = h>=12?'PM':'AM'; h = h%12||12; return h+':'+String(m).padStart(2,'0')+' '+ap; };
+const cap = s => s ? s[0].toUpperCase()+s.slice(1) : '';
+const wd = ds => new Date(ds+'T00:00:00').toLocaleDateString('en-US',{weekday:'short'});
+
+const NAV = [
+  ['Dash','Dashboard','<path d="M3 12l9-8 9 8M5 10v10h14V10"/>'],
+  ['Att','Attendance','<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'],
+  ['Leave','Leave','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/>'],
+  ['Cal','Calendar','<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 13h2M14 13h2M8 17h2"/>'],
+  ['Staff','Staff','<circle cx="9" cy="8" r="3.5"/><path d="M2 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5M16 4.5a3.5 3.5 0 010 7M22 20c-.5-2.6-2-4.3-4-5"/>'],
+  ['Report','Monthly PDF','<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/>'],
+  ['Settings','Settings','<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/>'],
+  ['Log','Audit log','<path d="M4 6h16M4 12h16M4 18h10"/>']
+];
+
+async function api(action, data = {}) {
+  if (!API_URL) throw new Error('Web App URL එක තවම දාලා නැහැ.');
+  $('loading').classList.remove('hidden');
+  try {
+    const res = await fetch(API_URL, { method:'POST', body: JSON.stringify(Object.assign({ action, token:TOKEN }, data)) });
+    const j = await res.json();
+    if (!j.ok) { if (j.error === 'AUTH') { logout(); throw new Error('නැවත log වෙන්න.'); } throw new Error(j.error); }
+    return j.data;
+  } finally { $('loading').classList.add('hidden'); }
+}
+function toast(m, err) { const d = document.createElement('div'); d.className = 'toast si'+(err?' err':''); d.textContent = m; $('toastRoot').appendChild(d); setTimeout(() => d.remove(), err?5000:2500); }
+function modal(h) { $('modalRoot').innerHTML = '<div class="modal" onmousedown="if(event.target===this)closeModal()"><div class="mbox">'+h+'</div></div>'; }
+function closeModal() { $('modalRoot').innerHTML = ''; }
+async function act(action, data, msg) { try { await api(action, data); closeModal(); if (msg) toast(msg); await load(); return true; } catch (e) { toast(e.message, true); return false; } }
+
+/* ============ AUTH ============ */
+async function login() {
+  if (!$('apiBox').classList.contains('hidden')) {
+    const v = $('apiIn').value.trim();
+    if (!validApi(v)) return toast('URL එක වැරදියි. https://script.google.com/... /exec වලින් ඉවර වෙන්න ඕන.', true);
+    API_URL = v; LS.set('sel_api', v);
+  }
+  try { const r = await api('adminLogin', { password:$('pw').value }); TOKEN = r.token; LS.set('sel_admin_token', TOKEN); $('pw').value=''; start(); }
+  catch (e) { toast(e.message, true); }
+}
+function logout() { TOKEN = null; LS.del('sel_admin_token'); $('vApp').classList.add('hidden'); showAdminLogin(); }
+function showAdminLogin() { $('vLogin').classList.remove('hidden'); $('apiBox').classList.toggle('hidden', !!API_URL); }
+function staffLink() { return location.href.split('?')[0].split('#')[0].replace(/[^\/]*$/, 'staff.html') + '?api=' + encodeURIComponent(API_URL); }
+function copyLink() { const l = staffLink(); (navigator.clipboard ? navigator.clipboard.writeText(l) : Promise.reject()).then(() => toast('Link copied ✓')).catch(() => prompt('Copy this link:', l)); }
+function start() { $('vLogin').classList.add('hidden'); $('vApp').classList.remove('hidden'); load(); }
+
+async function load() {
+  try { D = await api('adminData', { month:$('month').value }); $('month').value = D.month; renderAll(); }
+  catch (e) { toast(e.message, true); }
+}
+function go(t) { CUR = t; NAV.forEach(n => $('s'+n[0]).classList.toggle('hidden', n[0]!==t)); $('title').textContent = NAV.find(n => n[0]===t)[1]; drawNav(); window.scrollTo({top:0}); }
+function drawNav() {
+  const pl = D ? D.leaves.filter(l => l.status==='pending').length + D.pendingSite.length + D.missing.length : 0;
+  $('navList').innerHTML = NAV.map(n => '<button class="nav'+(CUR===n[0]?' on':'')+'" onclick="go(\''+n[0]+'\')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+n[2]+'</svg><span class="lbl">'+n[1]+'</span>'+(n[0]==='Dash'&&pl?'<span class="badge">'+pl+'</span>':'')+'</button>').join('');
+}
+function renderAll() {
+  drawNav();
+  $('foot').textContent = 'Server: ' + new Date(D.now).toLocaleString('en-GB',{timeZone:'Asia/Colombo'});
+  $('pwWarn').innerHTML = D.defaultPw ? '<div class="note warn si">⚠️ ඔබ තවම default password එක පාවිච්චි කරනවා. Settings වලට ගිහින් වෙනස් කරන්න.</div>' : '';
+  rDash(); rAtt(); rLeave(); rCal(); rStaff(); rReport(); rSettings(); rLog();
+  if ($('notifState')) $('notifState').textContent = notifStateText();
+  pollPending();
+  go(CUR);
+}
+function staffName(id) { const s = D.staff.find(x => x.id===id); return s ? s.name : id; }
+
+/* ============ DASHBOARD ============ */
+function rDash() {
+  const tl = D.todayList, st = { in:0, out:0, leave:0, none:0, late:0 };
+  const cards = tl.map(x => {
+    let c = 'none', s = '<span class="si">තවම IN නැහැ</span> · Start '+t12(x.startTime);
+    if (x.leave) { c='leave'; st.leave++; s = '🌴 '+cap(x.leave.type)+' leave'; }
+    if (x.rec) {
+      const r = x.rec;
+      if (r.outTs) { c='out'; st.out++; s = 'IN '+t12(r.inTime)+' → OUT '+t12(r.outTime)+'<br>Worked '+hm(r.worked)+(r.otMin?' · OT '+hm(r.otMin):'')+(r.shortMin?' · <b style="color:var(--red)">-'+hm(r.shortMin)+'</b>':''); }
+      else { c = r.lateMin ? 'late' : 'in'; st.in++; s = 'IN '+t12(r.inTime)+(r.lateMin?' · <b style="color:var(--amber)">Late '+r.lateMin+'m</b>':'')+'<br>Full hours at '+t12(r.expectedOut); }
+      if (r.lateMin) st.late++;
+      if (r.siteStatus) s += '<br><span class="tag t-amber">Site: '+esc(r.siteStatus)+'</span>';
+      if (SPECIAL.includes(r.dayType)) s += ' <span class="tag t-acc">'+(r.mode==='cover'?'Cover day':'OT day')+'</span>';
+      if (r.satPM) s += ' <span class="tag t-acc">Sat PM</span>';
+    } else if (!x.leave) st.none++;
+    return '<div class="who '+c+'"><div class="n"><span class="av">'+esc(x.name[0])+'</span>'+esc(x.name)+'</div><div class="s">'+s+'</div></div>';
+  }).join('');
+  const pend = D.leaves.filter(l => l.status==='pending');
+  const mrec = D.records, mOT = mrec.reduce((a,r) => a + r.total, 0);
+  $('sDash').innerHTML =
+    '<div class="grid g4" style="margin-bottom:16px">'+
+      kpi('Today', '<span style="font-size:18px">'+DTN[D.todayType]+'</span>')+kpi('In office', st.in)+kpi('Late today', st.late)+kpi('OT this month', '<span style="font-size:20px">'+rs(mOT)+'</span>')+
+    '</div>'+
+    '<div class="grid g4" style="margin-bottom:16px">'+(cards || '<div class="empty">No staff</div>')+'</div>'+
+    '<div class="grid g2">'+
+      '<div class="card"><h3>Leave requests <span class="tag t-amber">'+pend.length+'</span></h3>'+(pend.length ? leaveTable(pend, true) : '<div class="empty si">Pending ඉල්ලීම් නැහැ ✓</div>')+'</div>'+
+      '<div class="card"><h3>Site visits to approve <span class="tag t-amber">'+D.pendingSite.length+'</span></h3>'+(D.pendingSite.length ? '<div class="tw"><table><tr><th>Date</th><th>Staff</th><th>Time</th><th>Note</th><th></th></tr>'+D.pendingSite.map(r => '<tr><td>'+r.date+'</td><td>'+esc(r.name)+'</td><td>'+t12(r.inTime)+' – '+(r.outTs?t12(r.outTime):'…')+'<br><small style="color:var(--mute)">'+(r.inDist?r.inDist+'m':'')+(r.outDist?' / '+r.outDist+'m':'')+'</small></td><td>'+esc(r.siteNote)+'</td><td class="flex"><button class="btn sm green" onclick="act(\'siteDecision\',{id:\''+r.id+'\',decision:\'approved\'},\'Approved\')">✓</button><button class="btn sm red" onclick="act(\'siteDecision\',{id:\''+r.id+'\',decision:\'rejected\'},\'Rejected\')">✕</button></td></tr>').join('')+'</table></div>' : '<div class="empty si">නැහැ ✓</div>')+'</div>'+
+      '<div class="card"><h3>Missing OUT <span class="tag t-red">'+D.missing.length+'</span></h3>'+(D.missing.length ? '<div class="tw"><table><tr><th>Date</th><th>Staff</th><th>IN</th><th></th></tr>'+D.missing.map(r => '<tr><td>'+r.date+'</td><td>'+esc(r.name)+'</td><td>'+t12(r.inTime)+'</td><td><button class="btn sm" onclick="editAtt(\''+r.id+'\',true)">Fix OUT</button></td></tr>').join('')+'</table></div>' : '<div class="empty si">නැහැ ✓</div>')+'</div>'+
+    '</div>';
+}
+const kpi = (l, v) => '<div class="kpi"><small>'+l+'</small><b>'+v+'</b></div>';
+
+/* ============ ATTENDANCE ============ */
+function rAtt() {
+  const recs = D.records.filter(r => !ATT_FILTER || r.staffId === ATT_FILTER);
+  const opts = '<option value="">All staff</option>' + D.staff.map(s => '<option value="'+s.id+'"'+(s.id===ATT_FILTER?' selected':'')+'>'+esc(s.name)+'</option>').join('');
+  $('sAtt').innerHTML = '<div class="card"><div class="flex" style="margin-bottom:12px"><select class="inp" onchange="ATT_FILTER=this.value;rAtt()">'+opts+'</select><span style="flex:1"></span><button class="btn acc" onclick="editAtt()">+ Add record</button></div>'+
+    '<div class="note info si">Row එකක් click කරලා edit කරන්න. Edit කරන හැම දෙයක්ම Audit log එකේ සටහන් වෙනවා.</div>'+
+    '<div class="tw"><table><tr><th>Date</th><th>Staff</th><th>Day</th><th>IN</th><th>OUT</th><th class="num">Worked</th><th class="num">Req.</th><th class="num">Late</th><th class="num">Short</th><th class="num">OT h</th><th class="num">OT Rs</th><th class="num">Flat Rs</th><th>Flags</th></tr>'+
+    (recs.map(r => '<tr class="click" onclick="editAtt(\''+r.id+'\')"><td>'+r.date+' <small style="color:var(--mute)">'+wd(r.date)+'</small></td><td>'+esc(r.name)+'</td><td><span class="tag '+DTC[r.dayType]+'">'+DTN[r.dayType]+'</span>'+(r.mode==='cover'?'<span class="tag t-green">Cover</span>':'')+(r.satPM?'<span class="tag t-acc">PM</span>':'')+'</td><td>'+t12(r.inTime)+'</td><td>'+(r.outTs?t12(r.outTime):'<span class="tag t-red">'+(r.status==='missing'?'Missing':'In')+'</span>')+'</td><td class="num">'+hm(r.worked)+'</td><td class="num">'+hm(r.required)+'</td><td class="num">'+(r.lateMin?r.lateMin+'m':'')+'</td><td class="num" style="color:var(--red)">'+(r.shortMin?hm(r.shortMin):'')+'</td><td class="num">'+(r.otMin?hm(r.otMin):'')+'</td><td class="num">'+(r.otAmt?rs(r.otAmt):'')+'</td><td class="num">'+(r.flatAmt?rs(r.flatAmt):'')+'</td><td>'+(r.siteStatus?'<span class="tag '+(r.siteStatus==='approved'?'t-green':r.siteStatus==='rejected'?'t-red':'t-amber')+'">Site '+r.siteStatus+'</span>':'')+(r.edited?'<span class="tag t-gray">edited</span>':'')+(r.inDist!==''&&r.inDist!==undefined&&r.inDist!==null?'<small style="color:var(--mute)">'+r.inDist+'m</small>':'')+'</td></tr>').join('') || '<tr><td colspan="13" class="empty si">මේ මාසයේ records නැහැ</td></tr>')+
+    '</table></div></div>';
+}
+function editAtt(id, focusOut) {
+  const r = id ? (D.records.find(x => x.id===id) || D.missing.find(x => x.id===id) || D.pendingSite.find(x => x.id===id)) : null;
+  const so = D.staff.map(s => '<option value="'+s.id+'"'+(r&&r.staffId===s.id?' selected':'')+'>'+esc(s.name)+'</option>').join('');
+  const dto = ['', 'normal','saturday','sunday','poya','mercantile'].map(t => '<option value="'+t+'"'+(r&&r.dayType===t?' selected':'')+'>'+(t?DTN[t]:'Auto (calendar)')+'</option>').join('');
+  modal('<h3>'+(r?'Edit record':'Add record')+'</h3>'+
+    '<div class="row"><div class="field"><label>Staff</label><select class="inp" id="eStaff">'+so+'</select></div><div class="field"><label>Date</label><input type="date" class="inp" id="eDate" value="'+(r?r.date:D.today)+'"></div></div>'+
+    '<div class="row"><div class="field"><label>IN time</label><input type="time" class="inp" id="eIn" value="'+(r?r.inTime:'')+'"></div><div class="field"><label>OUT time</label><input type="time" class="inp" id="eOut" value="'+(r?r.outTime:'')+'"></div></div>'+
+    '<div class="row"><div class="field"><label>Day type</label><select class="inp" id="eType">'+dto+'</select></div><div class="field"><label>Sunday / Poya / Mercantile</label><select class="inp" id="eMode"><option value="ot">OT day ('+rs(D.settings.multiplier*D.settings.sunFactor)+')</option><option value="cover"'+(r&&r.mode==='cover'?' selected':'')+'>Cover day (leave credit)</option></select></div></div>'+
+    '<div class="field"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="eSat"'+(r&&r.satPM?' checked':'')+'> Saturday afternoon worked ('+rs(D.settings.multiplier*D.settings.satFactor)+')</label></div>'+
+    (r&&r.siteStatus?'<div class="field"><label>Site visit status</label><select class="inp" id="eSite">'+['pending','approved','rejected'].map(s=>'<option'+(r.siteStatus===s?' selected':'')+'>'+s+'</option>').join('')+'</select><div class="help">'+esc(r.siteNote)+'</div></div>':'')+
+    '<div class="field"><label>Note (reason for edit)</label><input class="inp" id="eNote" value="'+esc(r?r.note:'')+'"></div>'+
+    '<div class="flex" style="justify-content:space-between;margin-top:6px">'+(r?'<button class="btn red" onclick="if(confirm(\'Delete this record?\'))act(\'attDelete\',{id:\''+r.id+'\'},\'Deleted\')">Delete</button>':'<span></span>')+
+    '<div class="flex"><button class="btn sec" onclick="closeModal()">Cancel</button><button class="btn" onclick="saveAtt(\''+(r?r.id:'')+'\')">Save</button></div></div>');
+  if (focusOut) setTimeout(() => $('eOut').focus(), 50);
+}
+function saveAtt(id) {
+  const rec = { id, staffId:$('eStaff').value, date:$('eDate').value, inTime:$('eIn').value, outTime:$('eOut').value, dayType:$('eType').value, mode:$('eMode').value, satPM:$('eSat').checked, note:$('eNote').value };
+  if ($('eSite')) rec.siteStatus = $('eSite').value;
+  act('attSave', { rec }, 'Saved ✓');
+}
+
+/* ============ LEAVE ============ */
+function leaveTable(list, actions) {
+  return '<div class="tw"><table><tr><th>Staff</th><th>Type</th><th>Dates</th><th class="num">Days</th><th>Reason</th><th>Status</th>'+(actions?'<th></th>':'')+'</tr>'+list.map(l =>
+    '<tr><td>'+esc(l.name)+'</td><td><span class="tag '+({annual:'t-blue',casual:'t-acc',cover:'t-green'}[l.type])+'">'+cap(l.type)+'</span></td><td>'+l.from+(l.to!==l.from?' → '+l.to:'')+(l.half?' · ½':'')+'</td><td class="num">'+n1(l.days)+'</td><td>'+esc(l.reason)+(l.adminNote?'<br><small style="color:var(--mute)">'+esc(l.adminNote)+'</small>':'')+'</td><td><span class="tag '+({pending:'t-amber',approved:'t-green',rejected:'t-red',cancelled:'t-gray'}[l.status])+'">'+l.status+'</span></td>'+
+    (actions?'<td class="flex">'+(l.status==='pending'?'<button class="btn sm green" onclick="decide(\''+l.id+'\',\'approved\')">Approve</button><button class="btn sm red" onclick="decide(\''+l.id+'\',\'rejected\')">Reject</button>':l.status==='approved'?'<button class="btn sm sec" onclick="decide(\''+l.id+'\',\'cancelled\')">Cancel</button>':'')+'</td>':'')+'</tr>').join('')+'</table></div>';
+}
+function decide(id, d) {
+  const l = D.leaves.find(x => x.id===id);
+  if (d === 'approved') {
+    const b = (D.balances.find(x => x.id===l.staffId) || {}).bal;
+    if (b && b[l.type] && b[l.type].left < Number(l.days) && !confirm(l.name+' ට '+l.type+' balance එක මදි ('+n1(b[l.type].left)+' ඉතිරි). Approve කරන්නද?')) return;
+  }
+  const note = d === 'rejected' ? (prompt('Reject කරන හේතුව (optional):') || '') : '';
+  act('leaveDecision', { id, decision:d, note }, cap(d)+' ✓');
+}
+function rLeave() {
+  const yr = D.month.slice(0,4);
+  const list = D.leaves.filter(l => LV_FILTER==='all' || l.status===LV_FILTER);
+  $('sLeave').innerHTML =
+    '<div class="card"><h3>Leave balances · '+yr+'</h3><div class="tw"><table><tr><th>Staff</th><th class="num">Annual left</th><th class="num">Casual left</th><th class="num">Cover left</th><th class="num">Annual used</th><th class="num">Casual used</th><th class="num">Cover earned / used</th></tr>'+
+    D.balances.filter(b => b.active==='true').map(b => '<tr><td><b>'+esc(b.name)+'</b></td><td class="num"><b>'+n1(b.bal.annual.left)+'</b> / '+n1(b.bal.annual.total)+'</td><td class="num"><b>'+n1(b.bal.casual.left)+'</b> / '+n1(b.bal.casual.total)+'</td><td class="num"><b>'+n1(b.bal.cover.left)+'</b></td><td class="num">'+n1(b.bal.annual.used)+'</td><td class="num">'+n1(b.bal.casual.used)+'</td><td class="num">'+n1(b.bal.cover.total)+' / '+n1(b.bal.cover.used)+'</td></tr>').join('')+
+    '</table></div><div class="help si" style="margin-top:8px">Entitlement එක staff කෙනාගේ profile එකෙන් වෙනස් කරන්න (Staff tab). Shop & Office Act: Annual 14, Casual 7. පළමු අවුරුද්දේ pro-rata.</div></div>'+
+    '<div class="card"><div class="flex" style="margin-bottom:12px"><h3 style="margin:0;flex:1">Requests</h3><select class="inp" onchange="LV_FILTER=this.value;rLeave()">'+['pending','approved','rejected','cancelled','all'].map(s=>'<option'+(s===LV_FILTER?' selected':'')+'>'+s+'</option>').join('')+'</select><button class="btn acc" onclick="addLeave()">+ Add leave</button></div>'+
+    (list.length ? leaveTable(list, true) : '<div class="empty">No records</div>')+'</div>';
+}
+function addLeave() {
+  modal('<h3>Add leave (approved)</h3>'+
+    '<div class="row"><div class="field"><label>Staff</label><select class="inp" id="aStaff">'+D.staff.filter(s=>s.active==='true').map(s=>'<option value="'+s.id+'">'+esc(s.name)+'</option>').join('')+'</select></div><div class="field"><label>Type</label><select class="inp" id="aType"><option value="annual">Annual</option><option value="casual">Casual</option><option value="cover">Cover</option></select></div></div>'+
+    '<div class="row"><div class="field"><label>From</label><input type="date" class="inp" id="aFrom"></div><div class="field"><label>To</label><input type="date" class="inp" id="aTo"></div></div>'+
+    '<div class="field"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="aHalf"> Half day (uses From date)</label></div>'+
+    '<div class="field"><label>Reason</label><input class="inp" id="aReason"></div>'+
+    '<div class="flex" style="justify-content:flex-end"><button class="btn sec" onclick="closeModal()">Cancel</button><button class="btn" onclick="act(\'leaveAdd\',{staffId:$(\'aStaff\').value,type:$(\'aType\').value,from:$(\'aFrom\').value,to:$(\'aTo\').value||$(\'aFrom\').value,half:$(\'aHalf\').checked,reason:$(\'aReason\').value},\'Leave added ✓\')">Save</button></div>');
+}
+
+/* ============ CALENDAR ============ */
+function rCal() {
+  const [y, m] = D.month.split('-').map(Number), first = new Date(y, m-1, 1), days = new Date(y, m, 0).getDate();
+  const cal = {}; D.calendar.forEach(c => cal[c.date] = c);
+  let h = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(x => '<div class="h">'+x+'</div>').join('');
+  for (let i = 0; i < first.getDay(); i++) h += '<div></div>';
+  for (let d = 1; d <= days; d++) {
+    const ds = D.month+'-'+String(d).padStart(2,'0'), c = cal[ds], w = new Date(y, m-1, d).getDay();
+    const type = c ? c.type : (w===0?'sunday':w===6?'saturday':'normal');
+    h += '<div class="d '+type+(c?' set':'')+(ds===D.today?' today':'')+'" onclick="editDay(\''+ds+'\')"><b>'+d+'</b><small>'+(c||type!=='normal'?DTN[type]:'')+'</small>'+(c&&c.name?'<small>'+esc(c.name)+'</small>':'')+'</div>';
+  }
+  const yr = D.month.slice(0,4), marked = D.calendar.filter(c => c.date.slice(0,4)===yr);
+  $('sCal').innerHTML = '<div class="grid g2"><div class="card"><h3>'+first.toLocaleDateString('en-US',{month:'long',year:'numeric'})+'</h3><div class="note info si">දවසක් click කරලා Poya / Mercantile (වෙළඳ නිවාඩු) mark කරන්න. Sunday/Saturday auto. Mark කරපු දවසක staff IN දැම්මාම OT / Cover තෝරන්න පුළුවන්.</div><div class="cal">'+h+'</div></div>'+
+    '<div><div class="card"><h3>Bulk add (paste list)</h3><div class="help si" style="margin-bottom:8px">පේළියකට එකක්: <code>YYYY-MM-DD type name</code><br>type = poya / mercantile / normal / saturday / sunday</div><textarea class="inp" id="bulk" rows="7" style="width:100%;font-family:monospace;font-size:12.5px" placeholder="2027-01-03 poya Duruthu Poya\n2027-01-14 mercantile Thai Pongal"></textarea><button class="btn" style="margin-top:10px" onclick="bulkCal()">Add all</button></div>'+
+    '<div class="card"><h3>Marked days · '+yr+'</h3>'+(marked.length?'<div class="tw"><table>'+marked.map(c => '<tr><td>'+c.date+' <small style="color:var(--mute)">'+wd(c.date)+'</small></td><td><span class="tag '+DTC[c.type]+'">'+DTN[c.type]+'</span></td><td>'+esc(c.name)+'</td><td><button class="btn sm sec" onclick="act(\'calSave\',{date:\''+c.date+'\',type:\'\'},\'Removed\')">✕</button></td></tr>').join('')+'</table></div>':'<div class="empty">None</div>')+'</div></div></div>';
+}
+function editDay(ds) {
+  const c = D.calendar.find(x => x.date===ds) || {};
+  modal('<h3>'+ds+' · '+wd(ds)+'</h3><div class="field"><label>Day type</label><select class="inp" id="dType"><option value="">Auto (by weekday)</option>'+['normal','saturday','sunday','poya','mercantile'].map(t => '<option value="'+t+'"'+(c.type===t?' selected':'')+'>'+DTN[t]+'</option>').join('')+'</select></div>'+
+    '<div class="field"><label>Name</label><input class="inp" id="dName" value="'+esc(c.name||'')+'" placeholder="e.g. Unduwap Poya"></div>'+
+    '<div class="flex" style="justify-content:flex-end"><button class="btn sec" onclick="closeModal()">Cancel</button><button class="btn" onclick="act(\'calSave\',{date:\''+ds+'\',type:$(\'dType\').value,name:$(\'dName\').value},\'Saved ✓\')">Save</button></div>');
+}
+function bulkCal() {
+  const items = $('bulk').value.split('\n').map(l => l.trim()).filter(Boolean).map(l => { const p = l.split(/\s+/); return { date:p[0], type:(p[1]||'').toLowerCase(), name:p.slice(2).join(' ') }; });
+  if (!items.length) return toast('List එක හිස්', true);
+  act('calSave', { items }, items.length+' days added ✓');
+}
+
+/* ============ STAFF ============ */
+function rStaff() {
+  $('sStaff').innerHTML = '<div class="card"><div class="flex" style="margin-bottom:12px"><h3 style="margin:0;flex:1">Staff members</h3><button class="btn acc" onclick="editStaff()">+ Add staff</button></div><div class="tw"><table><tr><th>Name</th><th>Start</th><th>Normal end</th><th>Sat end</th><th class="num">Annual</th><th class="num">Casual</th><th>Phone</th><th>Status</th><th></th></tr>'+
+    D.staff.map(s => { const st = toMin(s.startTime); return '<tr><td><b>'+esc(s.name)+'</b></td><td>'+t12(s.startTime)+'</td><td>'+t12(fromMin(st + D.settings.reqHours*60))+'</td><td>'+t12(fromMin(st + D.settings.satHours*60))+'</td><td class="num">'+s.annual+'</td><td class="num">'+s.casual+'</td><td>'+esc(s.phone)+(s.email?'<br><small style="color:var(--mute)">'+esc(s.email)+'</small>':'<br><small style="color:var(--red)">no email</small>')+(s.hasDevice?'<br><span class="tag t-green">📱 registered</span>':'<br><span class="tag t-gray">no phone yet</span>')+'</td><td><span class="tag '+(s.active==='true'?'t-green':'t-red')+'">'+(s.active==='true'?'Active':'Inactive')+'</span></td><td class="flex"><button class="btn sm sec" onclick="editStaff(\''+s.id+'\')">Edit</button>'+(s.hasDevice?'<button class="btn sm sec" onclick="if(confirm(\''+esc(s.name)+' ගේ phone registration එක reset කරන්නද? ඊළඟට log වෙන phone එක register වෙනවා.\'))act(\'resetDevice\',{id:\''+s.id+'\'},\'Phone reset ✓\')">Reset phone</button>':'')+'</td></tr>'; }).join('')+
+    '</table></div><div class="help si" style="margin-top:10px">📱 එක staff කෙනෙක්ට එක phone එකක් විතරයි. Phone එක මාරු කළොත් හරි browser data clear කළොත් හරි "Reset phone" ඔබන්න.</div></div>';
+}
+const toMin = t => { const [h,m] = String(t||'0:0').split(':').map(Number); return h*60+(m||0); };
+const fromMin = m => { m = Math.round(m); return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
+function editStaff(id) {
+  const s = id ? D.staff.find(x => x.id===id) : { name:'', startTime:'08:30', annual:'14', casual:'7', phone:'', active:'true' };
+  modal('<h3>'+(id?'Edit staff':'Add staff')+'</h3>'+
+    '<div class="row"><div class="field"><label>Name</label><input class="inp" id="sName" value="'+esc(s.name)+'"></div><div class="field"><label>Start time</label><input type="time" class="inp" id="sStart" value="'+esc(s.startTime)+'"><div class="help">End = start + '+D.settings.reqHours+'h</div></div></div>'+
+    '<div class="row3"><div class="field"><label>Annual leave / year</label><input type="number" step="0.5" class="inp" id="sAnn" value="'+esc(s.annual)+'"></div><div class="field"><label>Casual leave / year</label><input type="number" step="0.5" class="inp" id="sCas" value="'+esc(s.casual)+'"></div><div class="field"><label>Phone</label><input class="inp" id="sPhone" value="'+esc(s.phone)+'"></div></div>'+
+    '<div class="field"><label>Email (OUT reminder යවන්න)</label><input class="inp" id="sEmail" type="email" value="'+esc(s.email||'')+'" placeholder="name@gmail.com"></div>'+
+    '<div class="row"><div class="field"><label>'+(id?'New PIN (leave blank to keep)':'PIN (4–6 digits)')+'</label><input class="inp" id="sPin" inputmode="numeric" maxlength="6"></div><div class="field"><label>Status</label><select class="inp" id="sAct"><option value="true">Active</option><option value="false"'+(s.active==='false'?' selected':'')+'>Inactive (left)</option></select></div></div>'+
+    '<div class="flex" style="justify-content:flex-end"><button class="btn sec" onclick="closeModal()">Cancel</button><button class="btn" onclick="act(\'saveStaff\',{staff:{id:\''+(id||'')+'\',name:$(\'sName\').value,startTime:$(\'sStart\').value,annual:$(\'sAnn\').value,casual:$(\'sCas\').value,phone:$(\'sPhone\').value,email:$(\'sEmail\').value,active:$(\'sAct\').value},pin:$(\'sPin\').value},\'Saved ✓\')">Save</button></div>');
+}
+
+/* ============ REPORT ============ */
+function rReport() {
+  const mName = new Date(D.month+'-01T00:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'});
+  const rows = D.staff.filter(s => s.active==='true' || D.records.some(r => r.staffId===s.id)).map(s => {
+    const R = D.records.filter(r => r.staffId===s.id && !r.rejected), b = D.balances.find(x => x.id===s.id) || { bal:{}, monthLeave:{} };
+    const a = { days:R.filter(r=>r.status==='done').length, late:R.filter(r=>r.lateMin).length, lateMin:R.reduce((x,r)=>x+r.lateMin,0), short:R.reduce((x,r)=>x+r.shortMin,0),
+      ot:R.reduce((x,r)=>x+r.otMin,0), otAmt:R.reduce((x,r)=>x+r.otAmt,0), sat:R.filter(r=>r.flatType==='sat').length, satAmt:R.filter(r=>r.flatType==='sat').reduce((x,r)=>x+r.flatAmt,0),
+      sp:R.filter(r=>r.flatType==='special').length, spAmt:R.filter(r=>r.flatType==='special').reduce((x,r)=>x+r.flatAmt,0), cover:R.filter(r=>r.cover).length, missing:R.filter(r=>r.status==='missing').length };
+    a.total = a.otAmt + a.satAmt + a.spAmt;
+    return { s, R, b, a };
+  });
+  const T = rows.reduce((t, x) => { ['otAmt','satAmt','spAmt','total','ot'].forEach(k => t[k] = (t[k]||0) + x.a[k]); return t; }, {});
+  const set = D.settings;
+  $('sReport').innerHTML = '<div class="flex noprint" style="margin-bottom:14px"><label class="flex"><input type="checkbox" id="repDetail" '+(window.REP_DETAIL!==false?'checked':'')+' onchange="REP_DETAIL=this.checked;rReport()"> Daily details</label><span style="flex:1"></span><button class="btn acc" onclick="window.print()">⬇ Save as PDF / Print</button></div>'+
+  '<div class="card rep"><div class="rep-head"><div><h2>'+esc(set.company)+'</h2><small>Attendance & OT Summary — <b>'+mName+'</b></small></div><small>Generated '+new Date(D.now).toLocaleString('en-GB',{timeZone:'Asia/Colombo'})+'<br>OT rate '+rs(set.otRate)+'/h · Sat PM '+rs(set.multiplier*set.satFactor)+' · Sun/Poya/Merc. '+rs(set.multiplier*set.sunFactor)+'</small></div>'+
+  '<div class="tw"><table><tr><th>Staff</th><th class="num">Days worked</th><th class="num">Late (times / min)</th><th class="num">Short hrs</th><th class="num">OT hrs</th><th class="num">OT hrs Rs</th><th class="num">Sat PM</th><th class="num">Sun/Poya OT</th><th class="num">Cover days</th><th class="num">Leave this month (A / C / Cov)</th><th class="num">Balance left (A / C / Cov)</th><th class="num">Total OT Rs</th></tr>'+
+  rows.map(x => '<tr><td><b>'+esc(x.s.name)+'</b>'+(x.a.missing?'<br><span class="tag t-red">'+x.a.missing+' missing OUT</span>':'')+'</td><td class="num">'+x.a.days+'</td><td class="num">'+x.a.late+' / '+x.a.lateMin+'</td><td class="num">'+hm(x.a.short)+'</td><td class="num">'+hm(x.a.ot)+'</td><td class="num">'+rs(x.a.otAmt)+'</td><td class="num">'+x.a.sat+' · '+rs(x.a.satAmt)+'</td><td class="num">'+x.a.sp+' · '+rs(x.a.spAmt)+'</td><td class="num">'+x.a.cover+'</td><td class="num">'+n1(x.b.monthLeave.annual)+' / '+n1(x.b.monthLeave.casual)+' / '+n1(x.b.monthLeave.cover)+'</td><td class="num">'+(x.b.bal.annual?n1(x.b.bal.annual.left)+' / '+n1(x.b.bal.casual.left)+' / '+n1(x.b.bal.cover.left):'')+'</td><td class="num"><b>'+rs(x.a.total)+'</b></td></tr>').join('')+
+  '<tr class="tot"><td>Total</td><td></td><td></td><td></td><td class="num">'+hm(T.ot)+'</td><td class="num">'+rs(T.otAmt)+'</td><td class="num">'+rs(T.satAmt)+'</td><td class="num">'+rs(T.spAmt)+'</td><td></td><td></td><td></td><td class="num">'+rs(T.total)+'</td></tr></table></div>'+
+  (window.REP_DETAIL!==false ? rows.filter(x => x.R.length).map(x => '<div class="person"><h4><span>'+esc(x.s.name)+' · Start '+t12(x.s.startTime)+'</span><span>'+rs(x.a.total)+'</span></h4><table><tr><th>Date</th><th>Day</th><th>IN</th><th>OUT</th><th class="num">Worked</th><th class="num">Late</th><th class="num">Short</th><th class="num">OT</th><th class="num">Amount</th><th>Note</th></tr>'+
+    x.R.map(r => '<tr><td>'+r.date+' '+wd(r.date)+'</td><td>'+DTN[r.dayType]+(r.mode==='cover'?' (Cover)':'')+(r.satPM?' + PM':'')+'</td><td>'+t12(r.inTime)+'</td><td>'+(r.outTs?t12(r.outTime):'MISSING')+'</td><td class="num">'+hm(r.worked)+'</td><td class="num">'+(r.lateMin?r.lateMin+'m':'')+'</td><td class="num">'+(r.shortMin?hm(r.shortMin):'')+'</td><td class="num">'+(r.otMin?hm(r.otMin):'')+'</td><td class="num">'+(r.total?rs(r.total):'')+'</td><td>'+esc([r.siteStatus?'Site '+r.siteStatus:'', r.note].filter(Boolean).join(' · '))+'</td></tr>').join('')+'</table></div>').join('') : '')+
+  '<div style="margin-top:26px;display:flex;justify-content:space-between;font-size:12px;color:var(--ink2)"><span>Prepared by: ____________________</span><span>Approved by: ____________________</span></div></div>';
+}
+
+/* ============ SETTINGS ============ */
+function rSettings() {
+  const s = D.settings, f = (k, l, h, t) => '<div class="field"><label>'+l+'</label><input class="inp" id="st_'+k+'" type="'+(t||'number')+'" step="any" value="'+esc(s[k])+'">'+(h?'<div class="help">'+h+'</div>':'')+'</div>';
+  $('sSettings').innerHTML = '<div class="grid g2"><div class="card"><h3>📍 Office location</h3>'+
+    '<div class="field"><label>Google Maps link / "lat, lng" paste කරන්න</label><div class="flex"><input class="inp" id="mapPaste" style="flex:1" placeholder="6.8686, 79.9622"><button class="btn sec" onclick="parseMap()">Use</button></div><div class="help si">Google Maps එකේ pin එක right-click (phone: long-press) කළාම coordinates copy කරගන්න පුළුවන්.</div></div>'+
+    '<div class="row">'+f('officeLat','Latitude')+f('officeLng','Longitude')+'</div>'+
+    '<div class="row">'+f('radius','Radius (m)','IN/OUT allowed inside this')+f('maxAcc','Max GPS error (m)','Rejects weak GPS fixes')+'</div>'+
+    '<div class="flex"><button class="btn sec" onclick="hereLoc()">📍 Use my current location</button><a class="btn sec" style="text-decoration:none" target="_blank" href="https://www.google.com/maps?q='+encodeURIComponent(s.officeLat+','+s.officeLng)+'">Check on map ↗</a></div></div>'+
+    '<div class="card"><h3>💰 OT & hours</h3>'+
+    '<div class="row">'+f('otRate','OT rate per hour (Rs)')+f('multiplier','Base value (Rs)','Sunday = base × factor')+'</div>'+
+    '<div class="row">'+f('sunFactor','Sun / Poya / Mercantile factor','= '+rs(s.multiplier*s.sunFactor))+f('satFactor','Saturday afternoon factor','= '+rs(s.multiplier*s.satFactor))+'</div>'+
+    '<div class="row3">'+f('reqHours','Normal day hours','in → out, lunch incl.')+f('satHours','Saturday half-day hours')+f('otRound','OT block (min)','15 = counted per 15 min')+'</div>'+
+    '<div class="row">'+f('lateGrace','Late grace (min)')+f('company','Company name','', 'text')+'</div></div></div>'+
+    '<div class="card"><h3>🔔 Notifications</h3><div class="grid g2" style="gap:0 24px"><div>'+
+      f('adminEmail','Admin email (ඔයාගේ Gmail)','Leave request, site visit, රෑ summary, උදේ report මෙතනට එනවා','email')+
+      '<div class="field"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ck_notifyLeave"'+(s.notifyLeave==='1'?' checked':'')+'> Leave request එකක් ආපු ගමන් email</label></div>'+
+      '<div class="field"><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="ck_notifySite"'+(s.notifySite==='1'?' checked':'')+'> Site visit IN/OUT එකක් ආපු ගමන් email</label></div>'+
+      '<div class="flex"><button class="btn sec" onclick="testMail()">✉️ Send test email</button><button class="btn sec" onclick="enableNotif()">🔔 Browser notifications ON</button><button class="btn sec" onclick="installApp()">📲 Install as app</button></div><div class="help" id="notifState" style="margin-top:6px"></div></div><div>'+
+      f('remindAfter','Staff OUT reminder (minutes)','පැය 9 ඉවර වෙලා මෙච්චර විනාඩි ගියාම OUT නැත්නම් staff ට email එකක් යනවා (Staff profile එකේ email තියෙන්න ඕන)')+
+      '<div class="row">'+f('nightTime','රෑ summary වෙලාව','OUT නැති අය + pending. හිස් = off','time')+f('morningTime','උදේ report වෙලාව','IN නැති අය / late. හිස් = off','time')+'</div>'+
+    '</div></div></div>'+
+    '<button class="btn acc" style="margin-bottom:16px" onclick="saveSettings()">Save settings</button>'+
+    '<div class="card" style="max-width:720px"><h3>📱 Staff portal link</h3><div class="help si" style="margin-bottom:8px">මේ link එක staff අයට WhatsApp කරන්න. ඒකෙන් open කළාම Web App URL එක auto set වෙනවා. (admin.html සහ staff.html එකම තැනක host කරලා තියෙන්න ඕන, උදා: GitHub Pages.)</div><input class="inp" style="width:100%;margin-bottom:8px" readonly value="'+esc(staffLink())+'"><div class="flex"><button class="btn" onclick="copyLink()">Copy link</button><a class="btn green" style="text-decoration:none" target="_blank" href="https://wa.me/?text='+encodeURIComponent('Selesma Attendance: '+staffLink())+'">Share on WhatsApp</a></div><div class="help" style="margin-top:8px">Web App URL: '+esc(API_URL)+'</div></div>'+
+    '<div class="card" style="max-width:520px"><h3>🔑 Change admin password</h3><div class="row"><div class="field"><label>Current</label><input type="password" class="inp" id="op"></div><div class="field"><label>New (6+ chars)</label><input type="password" class="inp" id="np"></div></div><button class="btn" onclick="act(\'adminPassword\',{oldPw:$(\'op\').value,newPw:$(\'np\').value},\'Password changed ✓\')">Update password</button></div>';
+}
+function parseMap() {
+  const v = $('mapPaste').value, m = v.match(/@?(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/) || v.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);
+  if (!m) return toast('Coordinates හොයාගන්න බැහැ. "6.8686, 79.9622" වගේ paste කරන්න. (Short links වැඩ කරන්නේ නැහැ)', true);
+  $('st_officeLat').value = m[1]; $('st_officeLng').value = m[2]; toast('Set ✓ — Save settings ඔබන්න');
+}
+function hereLoc() {
+  if (!navigator.geolocation) return toast('GPS නැහැ', true);
+  navigator.geolocation.getCurrentPosition(p => { $('st_officeLat').value = p.coords.latitude.toFixed(7); $('st_officeLng').value = p.coords.longitude.toFixed(7); toast('±'+Math.round(p.coords.accuracy)+'m — Save settings ඔබන්න'); }, e => toast('Location ලැබුණේ නැහැ: '+e.message, true), { enableHighAccuracy:true, timeout:20000 });
+}
+function saveSettings() {
+  const v = {}; Object.keys(D.settings).forEach(k => { if ($('st_'+k)) v[k] = $('st_'+k).value; if ($('ck_'+k)) v[k] = $('ck_'+k).checked ? '1' : '0'; });
+  if (/^https?:/.test(location.protocol)) { v.adminUrl = location.href.split('?')[0].split('#')[0]; v.staffUrl = staffLink(); }
+  act('saveSettings', { settings:v }, 'Settings saved ✓');
+}
+
+/* ============ BROWSER NOTIFICATIONS ============ */
+let SWREG = null, SEEN = null;
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').then(r => SWREG = r).catch(() => {});
+function notifStateText() {
+  if (!('Notification' in window)) return 'මේ browser එකේ notifications නැහැ.';
+  return { granted:'✅ Browser notifications ON — portal එක open කරලා තියෙද්දී sound එකක් එක්ක එනවා.', denied:'❌ Block කරලා. Browser settings → Notifications → Allow කරන්න.', default:'තවම ON කරලා නැහැ.' }[Notification.permission];
+}
+async function enableNotif() {
+  if (!('Notification' in window)) return toast('මේ browser එකේ notifications නැහැ', true);
+  await Notification.requestPermission(); if ($('notifState')) $('notifState').textContent = notifStateText();
+  if (Notification.permission === 'granted') showNotif('Selesma Attendance', 'Notifications වැඩ කරනවා ✓');
+}
+function beep() {
+  try { const c = new (window.AudioContext || window.webkitAudioContext)(); [0, .18].forEach(t => { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; o.connect(g); g.connect(c.destination); g.gain.setValueAtTime(.25, c.currentTime + t); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + t + .15); o.start(c.currentTime + t); o.stop(c.currentTime + t + .16); }); } catch (e) {}
+}
+function showNotif(title, body) {
+  beep(); if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+  if (!('Notification' in window) || Notification.permission !== 'granted') return toast(title + ' — ' + body);
+  const opt = { body, tag:'sel-'+Date.now(), renotify:true };
+  if (SWREG) SWREG.showNotification(title, opt).catch(() => {}); else { try { new Notification(title, opt); } catch (e) { toast(title + ' — ' + body); } }
+}
+async function pollPending() {
+  if (!TOKEN || !API_URL) return;
+  try {
+    const res = await fetch(API_URL, { method:'POST', body: JSON.stringify({ action:'adminPending', token:TOKEN }) });
+    const j = await res.json(); if (!j.ok) return;
+    const items = j.data.leaves.map(l => ({ k:'L'+l.id, t:'🌴 Leave request — '+l.name, b:cap(l.type)+' · '+l.from+(l.to!==l.from?' → '+l.to:'')+' ('+l.days+')' }))
+      .concat(j.data.sites.map(r => ({ k:'S'+r.id, t:'📍 Site visit — '+r.name, b:r.date+' · approve කරන්න' })));
+    if (SEEN === null) { try { SEEN = JSON.parse(LS.get('sel_seen') || 'null'); } catch (e) {} }
+    const first = SEEN === null; SEEN = SEEN || [];
+    const fresh = items.filter(i => SEEN.indexOf(i.k) < 0);
+    if (!first) fresh.forEach(i => showNotif(i.t, i.b));
+    SEEN = items.map(i => i.k); LS.set('sel_seen', JSON.stringify(SEEN));
+    if (fresh.length && !first && CUR === 'Dash' && !$('modalRoot').innerHTML) load();
+  } catch (e) {}
+}
+setInterval(() => { if (!document.hidden || ('Notification' in window && Notification.permission === 'granted')) pollPending(); }, 45000);
+async function testMail() { try { await api('testEmail'); toast('Test email යැව්වා ✓ Inbox එක බලන්න'); } catch (e) { toast(e.message, true); } }
+
+/* ============ LOG ============ */
+function rLog() {
+  $('sLog').innerHTML = '<div class="card"><div class="tw"><table><tr><th>Time</th><th>Who</th><th>Action</th><th>Details</th></tr>'+D.audit.map(a => '<tr><td style="white-space:nowrap">'+esc(a.ts)+'</td><td>'+esc(a.who)+'</td><td><span class="tag t-gray">'+esc(a.action)+'</span></td><td>'+esc(a.details)+'</td></tr>').join('')+'</table></div></div>';
+}
+
+
+/* ============ INSTALL AS APP ============ */
+let INSTALL_EVT = null;
+const IS_FILE = location.protocol === 'file:' || location.protocol === 'content:';
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL_EVT = e; });
+async function installApp() {
+  if (INSTALL_EVT) { INSTALL_EVT.prompt(); await INSTALL_EVT.userChoice; INSTALL_EVT = null; return; }
+  alert(IS_FILE ? 'මේක file එකක් විදියට open කරලා තියෙන්නේ. App එකක් විදියට install කරන්න නම් website link එකෙන් (https://...) open කරන්න.'
+                : 'Chrome menu ⋮ → "Install app" හරි "Add to Home screen" ඔබන්න. (iPhone: Share → Add to Home Screen)');
+}
+
+/* ============ START ============ */
+window.REP_DETAIL = true;
+if (TOKEN && API_URL) start(); else showAdminLogin();
+setInterval(() => { if (TOKEN && CUR === 'Dash' && !document.hidden && !$('modalRoot').innerHTML) load(); }, 60000);
+</script>
+</body>
+</html>
