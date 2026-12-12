@@ -389,6 +389,7 @@ function render() {
   tick();
 
   let n = '';
+  if (!h.staff.email) n += '<div class="note info si" onclick="openMenu()" style="cursor:pointer">✉️ OUT reminder email එක ලැබෙන්න ඔබේ email එක දාන්න → <b>මෙතන ඔබන්න</b></div>';
   if (h.openPrev && h.openPrev.length) n += '<div class="note warn si">⚠️ '+h.openPrev.join(', ')+' දිනයේ OUT දාලා නැහැ. Admin ට කියන්න.</div>';
   if (r) {
     if (!r.outTs) n += '<div class="note info si">පැය '+(r.required/60)+' සම්පූර්ණ වෙන්නේ <b>'+t12(r.expectedOut)+'</b> ට.'+(r.lateMin?' (විනාඩි '+r.lateMin+'ක් පරක්කුයි)':'')+'</div>';
@@ -525,10 +526,14 @@ async function cancelLeave(id) {
 /* ============ MENU ============ */
 function openMenu() {
   modal('<h3>'+esc(S.home.staff.name)+'</h3><p class="si">'+esc(S.home.company)+'</p>'+
+    '<div class="field"><label class="si">ඔබේ Email (OUT දාන්න අමතක වුණොත් reminder එක එන්නේ මෙතනට)</label><div style="display:flex;gap:8px"><input class="inp" id="myEmail" type="email" inputmode="email" placeholder="name@gmail.com" value="'+esc(S.home.staff.email||'')+'"><button class="btn small" style="padding:0 16px" onclick="saveEmail()">Save</button></div></div>'+
     '<div class="field"><label class="si">PIN එක වෙනස් කරන්න</label><div class="row2"><input class="inp" id="op" type="password" inputmode="numeric" placeholder="පරණ PIN"><input class="inp" id="np" type="password" inputmode="numeric" placeholder="අලුත් PIN"></div></div>'+
     '<button class="btn" onclick="chPin()" style="margin-bottom:10px">PIN Update</button>'+
     '<button class="btn sec" onclick="installApp()" style="margin-bottom:10px">📲 App එක phone එකට install කරන්න</button>'+
     '<button class="btn sec" onclick="logout()">Log out</button>');
+}
+async function saveEmail() {
+  try { S.home = await api('setEmail', { email:$('myEmail').value, month:S.home.month }); render(); closeModal(); toast('Email එක save කළා ✓'); } catch (e) { toast(e.message, true); }
 }
 async function chPin() {
   try { await api('changePin', { oldPin:$('op').value, newPin:$('np').value }); closeModal(); toast('PIN එක වෙනස් කළා ✓'); } catch (e) { toast(e.message, true); }
